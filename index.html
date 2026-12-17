@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Note For You</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #fdf6f0;
+      font-family: 'Georgia', serif;
+      color: #4a3f35;
+    }
+    .card {
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+    input[type="password"] {
+      padding: 12px 16px;
+      width: 75%;
+      border: 1px solid #d9c5b2;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 16px 0;
+      outline: none;
+      text-align: center;
+    }
+    button {
+      padding: 12px 28px;
+      background-color: #c97b84;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background-color: #b0626b;
+    }
+    #error {
+      color: #c0392b;
+      font-size: 14px;
+      margin-top: 10px;
+      display: none;
+    }
+    #letter-section {
+      display: none;
+      text-align: left;
+      line-height: 1.8;
+      font-size: 17px;
+      animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- Lock Screen -->
+    <div id="lock-section">
+      <h2>Merry Christmas</h2>
+      <p>Enter the our call.</p>
+      <input type="password" id="passcode" placeholder="Enter passphrase..." />
+      <br>
+      <button onclick="unlock()">Open Letter</button>
+      <p id="error">That's not quite right. Try again!</p>
+    </div>
+
+    <!-- Hidden Letter -->
+    <div id="letter-section">
+      <div id="letter-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Set your secret passphrase (case-insensitive)
+    const CORRECT_PASSCODE = "bebe";
+
+    // 2. Put your Base64 encoded HTML letter here
+    const ENCODED_LETTER = "PGgzPk15IGRlYXJlc3QgYmViZSw8L2gzPjxwPmh1bWloaW5naSBwbyBha28gbmcgdGF3YWQgc2EgbGFoYXQgbGFoYXQgbmcgbmFnYXdhIGtvIHNhIGJvb25nIHJlbGF0aW9uc2hpcCBuYXRpbiBkYWhpbCBzYSBha2luIHBvbmcga2FwYWJheWFhbiBhdCBtYXN5YWRvIG5hIHBvIGFrb25nIHN1bXVicmEgc2EgdWdhbGkga28gbmEgaXRvIGF0IHNhbmEgcG8gYXkgbWFwYXRhZCBtbyBwYSByaW4gYWtvIHNhIG1nYSBuYWdhd2Ega28gbmEgeXVuIGF0IGd1c3RpbmcgZ3VzdG8ga28gbGFuZyByaW4gcG8gdGFsYWdhIGJ1bWF3aSBzYXlvIG5nIHNvYnJhIHNvYnJhIGthZSBoYWxvcyBpa2F3IG5hIHBvIG5hZyBlZmZvcnQgc2EgYXRpbmcgZGFsYXdhIGF0IG1hdGFnYWwga28gbmEgZGluIHBvIHl1biBwaW5hZyBwbGFudWhhbiBrYXlhIG1hZGFtaSByaW4gcG8gdGFsYWdhIGFrb25nIGluaWlzaXAgc2EgbWdhIHBuYWhhb24gbmEgZHVtYWFuIGF0IGt1bmcgbWFhYWxhbGEgbW8gcG8gbnVuZyBhcmF3IG5hIHVtaWl5YWsgYWtvIG51bmcgZ2FiaSBhdCBuYXRhbG8gYWtvIHNhIHNjYXR0ZXIgYXkgZHVuIHBvIHl1bmcgYXJhdyBuYSBiaWdsYW5nIG1heSBwdW1pdGlrIHNhIGlzaXAga28gbmEgaGFuZGEgbmEgYWtvbmcgbWFnYmFnbyBhdCBhYXl1c2luIGtvIG5hIHJpbiBhbmcgdWdhbGkgYXQgc2FyaWxpIGtvIHBhcmEgc2F5byBhdCBwYXJhIHNhIHNhcmlsaSBrbyBrYXlhIHBpbmFnIGlzaXBhbiBrbyBwb28gdGFsYWdhIGl0byBwYXJhIG1hc2ltdWxhbiBuYSBhdCBuYWlzaXAga28gbmEgcGFnIHRhcG9zIG5hbmcgdGFvbiBheSBva2F5ICBuYSBha28gYXQgc2lzaW11bGFuIGtvIGFuZyAyMDI3IG5nIG1hc2F5YW5nIGFrbyBhdCBwYW5pYmFnb25nIGFrbywgbWFpdGludGloYW4gbW8gcG8gc2FuYSB5dW5nIHBpbmFnIGRhZGFhbmFuIGtvIHJpbiBuaXRvbmcgbWdhIG5ha2FyYWFuIGF0IGh1bWloaW5naSBwbyB1bGl0IGFrbyBuZyBzb3JyeTwvcD48cD5tYWhhbCBuYSBtYWhhbCBrbyBpa2F3IGJlYmUga288L3A+PHA+QWx3YXlzIHlvdXJzLDxicj5BbGJlcnQ8L3A+";
+
+    function unlock() {
+      const input = document.getElementById("passcode").value.trim().toLowerCase();
+      if (input === CORRECT_PASSCODE.toLowerCase()) {
+        document.getElementById("lock-section").style.display = "none";
+        document.getElementById("letter-content").innerHTML = atob(ENCODED_LETTER);
+        document.getElementById("letter-section").style.display = "block";
+      } else {
+        document.getElementById("error").style.display = "block";
+      }
+    }
+
+    // Allow pressing "Enter" to unlock
+    document.getElementById("passcode").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") unlock();
+    });
+  </script>
+
+</body>
+</html>
